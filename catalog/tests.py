@@ -292,6 +292,10 @@ class ProductListTests(TestCase):
             ]
         self.assertEqual(len(seen), len(set(seen)))
 
+    def test_page_ordering_ends_with_pk(self):
+        products = self.search().context["products"]
+        self.assertEqual(products.paginator.object_list.query.order_by, ("name", "pk"))
+
 
 class AdminTests(TestCase):
     def setUp(self):
