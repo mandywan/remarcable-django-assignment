@@ -1,4 +1,4 @@
-# Product Catelog
+# Product Catalog
 
 A small Django project that models **products, categories, and tags**, with a page where users can search product descriptions and filter by category and tags, combining all three at once.
 
@@ -24,6 +24,8 @@ In your browser:
 - Search page: http://127.0.0.1:8000/
 - Admin: http://127.0.0.1:8000/admin/ (sign in with your superuser)
 
+Results are shown 25 per page, ordered by name with the primary key as a tie-breaker.
+
 Run the tests with:
 ```bash
 python manage.py test
@@ -41,12 +43,25 @@ Loading is safe to repeat: each row has a fixed primary key, so running it again
 
 The tests load the same file, and check it has at least 5 categories, 10 tags and 20 products, and that every row passes validation.
 
+## Deploying
+
+Settings default to local development (`DEBUG` on, a throwaway key, localhost only). For production, set these environment variables:
+
+```bash
+export DJANGO_DEBUG=0
+export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+export DJANGO_ALLOWED_HOSTS=market.example.com   # comma-separated
+python manage.py check --deploy                  # reports no issues
+```
+
+With `DJANGO_DEBUG=0` the key is required, and HTTPS redirect, HSTS and secure cookies are switched on. The key that used to be committed in `settings.py` is in git history, so never use it anywhere real.
+
 ## Project layout
 
 ```
 manage.py          Django command-line entry point
 requirements.txt   Python dependencies
-db.sqlite3         local development database
+db.sqlite3         local database, created by `migrate` (not in git)
 config/            project configuration
   settings.py      settings
   urls.py          routes "/" to the search page and "admin/" to the admin
@@ -68,10 +83,10 @@ catalog/           the app
 Defined in `catalog/models.py`. All three are ordered by name by default.
 
 **Category** groups products. Each product belongs to exactly one.
-- `name` (unique), `slug` (unique), `description` (optional)
+- `name` (unique, case-insensitive), `slug` (unique), `description` (optional)
 
 **Tag** is a short label a product can carry. Products can have many tags, and tags are shared across products.
-- `name` (unique), `slug` (unique)
+- `name` (unique, case-insensitive), `slug` (unique)
 
 **Product** is the item being searched and filtered.
 - `name`, `description`
@@ -88,9 +103,9 @@ Defined in `catalog/models.py`. All three are ordered by name by default.
 - **An invalid filter shows an error, not results.** If the submitted values fail validation (for example a category that doesn't exist), the page shows the form errors and an empty list rather than silently ignoring the filter and listing everything.
 - **Description search only.** The text box matches `description` (case-insensitive, substring), not `name`.
 - **Tags are optional (`blank=True`).** A product doesn't need tags to be valid.
-- **Separate `Category` and `Tag` models instead of text fields.** Names are stored once and kept unique, so there are no near-duplicates like "Vehicle" and "vehicles". Filter options come from the database, and renaming one updates every product.
+- **Separate `Category` and `Tag` models instead of text fields.** Names are stored once and kept unique ignoring case, so "Vehicles" and "vehicles" cannot both exist. Singular and plural forms ("Vehicle" and "Vehicles") count as different names, so those are left to whoever manages the data. Filter options come from the database, and renaming one updates every product.
 - **Unique `name` and `slug` on both.** The name stops duplicates. The slug is a URL-safe form of the name, ready for use in URLs.
-- **`DecimalField` for price, with a minimum of 0.** Decimals avoid the rounding errors of floats, and the validator rejects negative prices. The validator runs in forms and the admin, not on a raw `save()`. Prices are in-game dollars (GTA $) for the sample dataset, as the field's help text says.
+- **`DecimalField` for price, with a minimum of 0.** Decimals avoid the rounding errors of floats, and a validator plus a database `CheckConstraint` reject negative prices: the validator gives friendly errors in forms and the admin, and the constraint stops a raw `save()` or query. Prices are in-game dollars (GTA $) for the sample dataset, as the field's help text says.
 - **`related_name` of `products`** on both relations, so `category.products` and `tag.products` read naturally.
 - **Default ordering by name** on every model, so lists, filter dropdowns and results come out in a stable, alphabetical order without each query asking for it.
 - **Timestamps.** `created_at` and `updated_at` are filled in automatically and need no input.

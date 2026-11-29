@@ -1,3 +1,4 @@
+from django.core.paginator import Paginator
 from django.db.models import Exists, OuterRef
 from django.shortcuts import render
 
@@ -5,6 +6,7 @@ from .forms import ProductFilterForm
 from .models import Product
 
 ProductTag = Product.tags.through
+PAGE_SIZE = 25
 
 
 def product_list(request):
@@ -48,8 +50,12 @@ def product_list(request):
     else:
         products = Product.objects.none()
 
+    paginator = Paginator(products.order_by("name", "pk"), PAGE_SIZE)
+    page = paginator.get_page(request.GET.get("page"))
+    params = request.GET.copy()
+    params.pop("page", None)
     return render(
         request,
         "catalog/product_list.html",
-        {"form": form, "products": products},
+        {"form": form, "products": page, "querystring": params.urlencode()},
     )

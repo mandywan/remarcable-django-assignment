@@ -129,7 +129,7 @@
     tbody tr:last-child > * { border-bottom: 0; }
     td:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-    footer { margin-top: 2rem; text-align: center; font-size: 0.8rem; color: var(--muted); }
+    .pager { display: flex; justify-content: center; align-items: center; gap: 1.25rem; margin-top: 1rem; }
   </style>
 </head>
 <body>
@@ -151,7 +151,9 @@
     {% if form.errors %}
       <p class="message">Please correct the errors above to see results.</p>
     {% else %}
-      <p class="count">Results: {{ products|length }}</p>
+      <p class="count">
+        {% if products %}Showing {{ products.start_index }}–{{ products.end_index }} of {{ products.paginator.count }}{% else %}Results: 0{% endif %}
+      </p>
       {% if products %}
         <div class="table-wrapper">
           <table>
@@ -161,7 +163,7 @@
                 <th scope="col">Description</th>
                 <th scope="col">Category</th>
                 <th scope="col">Tags</th>
-                <th scope="col">Price (USD)</th>
+                <th scope="col">Price (GTA $)</th>
               </tr>
             </thead>
             <tbody>
@@ -177,6 +179,17 @@
             </tbody>
           </table>
         </div>
+        {% if products.has_other_pages %}
+          <nav class="pager" aria-label="Pagination">
+            {% if products.has_previous %}
+              <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ products.previous_page_number }}" rel="prev">Previous</a>
+            {% endif %}
+            <span>Page {{ products.number }} of {{ products.paginator.num_pages }}</span>
+            {% if products.has_next %}
+              <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ products.next_page_number }}" rel="next">Next</a>
+            {% endif %}
+          </nav>
+        {% endif %}
       {% else %}
         <p class="message">No products match your search. Try removing a filter.</p>
       {% endif %}

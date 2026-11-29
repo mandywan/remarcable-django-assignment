@@ -1,7 +1,9 @@
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.test import TestCase
 from django.urls import reverse
@@ -27,7 +29,7 @@ class ProductModelTests(TestCase):
             "name": "Speaker",
             "description": "A speaker",
             "price": Decimal("10.00"),
-            "category": Category.objects.create(name="Audio"),
+            "category": Category.objects.create(name="Audio", slug="audio"),
             **values,
         }
         with self.assertRaises(ValidationError) as caught:
@@ -42,6 +44,28 @@ class ProductModelTests(TestCase):
 
     def test_price_cannot_be_negative(self):
         self.assertInvalidField("price", price=Decimal("-0.01"))
+
+    def test_database_rejects_negative_price_without_validation(self):
+        category = Category.objects.create(name="Audio", slug="audio")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Product.objects.create(
+                name="Speaker", description="A speaker",
+                price=Decimal("-1"), category=category,
+            )
+
+
+class UniqueNameTests(TestCase):
+    def test_names_are_unique_ignoring_case(self):
+        Category.objects.create(name="Vehicles", slug="vehicles")
+        Tag.objects.create(name="Wireless", slug="wireless")
+        for duplicate in (
+            Category(name="vehicles", slug="other-vehicles"),
+            Tag(name="WIRELESS", slug="other-wireless"),
+        ):
+            with self.subTest(model=type(duplicate).__name__):
+                with self.assertRaises(ValidationError) as caught:
+                    duplicate.full_clean()
+                self.assertEqual(list(caught.exception.message_dict), ["__all__"])
 
 
 class SampleDataTests(TestCase):
@@ -183,9 +207,35 @@ class ProductListTests(TestCase):
         self.assertContains(self.search(q="blender"), "<td>$19.50</td>", html=True)
 
     def test_query_count_does_not_grow_with_products(self):
-        # categories choices, tag choices, products (+category join), tags prefetch
-        with self.assertNumQueries(4):
+        # count, category choices, tag choices, products (+category join), tags prefetch
+        with self.assertNumQueries(5):
             self.search()
+
+    def test_results_are_paginated_and_links_keep_filters(self):
+        with patch("catalog.views.PAGE_SIZE", 2):
+            first = self.search(q="e")
+            second = self.search(q="e", page=2)
+            beyond = self.search(q="e", page=99)
+        self.assertEqual(first.context["products"].paginator.count, 3)
+        self.assertEqual(
+            [p.name for p in first.context["products"]], ["Blender", "Headphones"]
+        )
+        self.assertContains(first, "q=e&amp;page=2")
+        self.assertEqual([p.name for p in second.context["products"]], ["Speaker"])
+        self.assertContains(second, "q=e&amp;page=1")
+        # out-of-range pages clamp to the last page instead of erroring
+        self.assertEqual([p.name for p in beyond.context["products"]], ["Speaker"])
+
+    def test_equal_names_keep_a_stable_order_across_pages(self):
+        for _ in range(3):
+            self.make_product("Twin", "Same name", self.audio, [])
+        with patch("catalog.views.PAGE_SIZE", 2):
+            seen = [
+                p.pk
+                for page in (1, 2)
+                for p in self.search(q="same", page=page).context["products"]
+            ]
+        self.assertEqual(len(seen), len(set(seen)))
 
 
 class AdminTests(TestCase):
@@ -195,7 +245,7 @@ class AdminTests(TestCase):
         )
 
     def test_product_can_be_added_through_admin(self):
-        category = Category.objects.create(name="Audio")
+        category = Category.objects.create(name="Audio", slug="audio")
         tag = Tag.objects.create(name="portable")
 
         response = self.client.post(
