@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mandy's Market | Product search</title>
+  <style>
+    /* Unofficial GTA VI fan theme: neon sunset colours, CSS only. */
+    :root {
+      color-scheme: dark;
+      --night: #14082b;
+      --panel: rgba(32, 14, 62, 0.88);
+      --text: #fff4fb;
+      --muted: #d9c4ee;
+      --pink: #ff4fa3;
+      --orange: #ffa45c;
+      --cyan: #4ff3ff;
+      --line: rgba(255, 79, 163, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--night) linear-gradient(180deg, #14082b 0%, #3b1260 45%, #7a1f63 100%) fixed;
+    }
+    main { max-width: 64rem; margin: 0 auto; padding: 2rem 1rem; }
+
+    header { text-align: center; margin-bottom: 1.5rem; }
+    h1 {
+      margin: 0;
+      font-family: Impact, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(2.5rem, 9vw, 5rem);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--pink);
+      text-shadow: 0 0 18px rgba(255, 79, 163, 0.7);
+    }
+    /* Gradient lettering, only where the browser can clip it to the text. */
+    @supports (background-clip: text) {
+      h1 {
+        background: linear-gradient(180deg, #ffd36e, var(--orange) 35%, var(--pink) 75%);
+        background-clip: text;
+        color: transparent;
+        text-shadow: none;
+      }
+    }
+    .subtitle { margin: 0; color: var(--cyan); letter-spacing: 0.3em; text-transform: uppercase; }
+
+    form, .table-wrapper, .message {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+    }
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      gap: 1rem;
+      padding: 1.25rem;
+      box-shadow: 0 0 24px rgba(255, 79, 163, 0.25);
+    }
+    /* The tag checkboxes and buttons take a full row. */
+    form > div:has(fieldset), .actions { grid-column: 1 / -1; }
+    /* The match choice only matters once a tag is checked. */
+    form:not(:has(#id_tags :checked)) > div:has(#id_tag_match) { display: none; }
+    fieldset { margin: 0; padding: 0; border: 0; }
+    label, legend { font-weight: 600; color: var(--muted); }
+    input[type="text"], select {
+      display: block;
+      width: 100%;
+      margin-top: 0.35rem;
+      padding: 0.6rem 0.75rem;
+      font: inherit;
+      color: var(--text);
+      background: var(--night);
+      border: 1px solid #8d6bc0;
+      border-radius: 0.4rem;
+    }
+    #id_tags, #id_tag_match { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.35rem; }
+    #id_tags label, #id_tag_match label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.75rem;
+      font-weight: 400;
+      color: var(--text);
+      border: 1px solid #8d6bc0;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    #id_tags label:has(:checked), #id_tag_match label:has(:checked) { border-color: var(--cyan); box-shadow: 0 0 10px rgba(79, 243, 255, 0.55); }
+    input[type="checkbox"], input[type="radio"] { margin: 0; accent-color: var(--pink); }
+    .errorlist { margin: 0 0 0.25rem; padding: 0; list-style: none; color: #ffd36e; }
+
+    .actions { display: flex; align-items: center; gap: 1.25rem; }
+    button {
+      padding: 0.6rem 2rem;
+      font: inherit;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--night);
+      background: linear-gradient(90deg, var(--pink), var(--orange));
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.12); }
+    a { color: var(--cyan); }
+    :focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+    .count { color: var(--cyan); font-weight: 700; }
+    .message { padding: 1rem 1.25rem; }
+    .table-wrapper { overflow-x: auto; }
+    table { width: 100%; min-width: 40rem; border-collapse: collapse; }
+    th, td { padding: 0.75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    thead th {
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--orange);
+    }
+    tbody th { color: var(--cyan); }
+    tbody tr:hover { background: rgba(255, 79, 163, 0.12); }
+    tbody tr:last-child > * { border-bottom: 0; }
+    td:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    footer { margin-top: 2rem; text-align: center; font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Mandy's Market</h1>
+      <p class="subtitle">Vice City finds</p>
+    </header>
+
+    {# GET keeps the filters in the URL, so a search can be bookmarked. #}
+    <form method="get" action="{% url 'product_list' %}">
+      {{ form.as_div }}
+      <div class="actions">
+        <button type="submit">Search</button>
+        <a href="{% url 'product_list' %}">Clear</a>
+      </div>
+    </form>
+
+    {% if form.errors %}
+      <p class="message">Please correct the errors above to see results.</p>
+    {% else %}
+      <p class="count">Results: {{ products|length }}</p>
+      {% if products %}
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Description</th>
+                <th scope="col">Category</th>
+                <th scope="col">Tags</th>
+                <th scope="col">Price (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for product in products %}
+                <tr>
+                  <th scope="row">{{ product.name }}</th>
+                  <td>{{ product.description }}</td>
+                  <td>{{ product.category }}</td>
+                  <td>{{ product.tags.all|join:", "|default:"none" }}</td>
+                  <td>${{ product.price }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="message">No products match your search. Try removing a filter.</p>
+      {% endif %}
+    {% endif %}
+
+  </main>
+</body>
+</html>

@@ -1,0 +1,636 @@
+[
+{
+  "model": "catalog.category",
+  "pk": 1,
+  "fields": {
+    "name": "Vehicles",
+    "slug": "vehicles",
+    "description": ""
+  }
+},
+{
+  "model": "catalog.category",
+  "pk": 2,
+  "fields": {
+    "name": "Grooming Services",
+    "slug": "grooming-services",
+    "description": ""
+  }
+},
+{
+  "model": "catalog.category",
+  "pk": 3,
+  "fields": {
+    "name": "Clothing",
+    "slug": "clothing",
+    "description": ""
+  }
+},
+{
+  "model": "catalog.category",
+  "pk": 4,
+  "fields": {
+    "name": "Consumables",
+    "slug": "consumables",
+    "description": ""
+  }
+},
+{
+  "model": "catalog.category",
+  "pk": 5,
+  "fields": {
+    "name": "Transport Services",
+    "slug": "transport-services",
+    "description": ""
+  }
+},
+{
+  "model": "catalog.tag",
+  "pk": 2,
+  "fields": {
+    "name": "leonida",
+    "slug": "leonida"
+  }
+},
+{
+  "model": "catalog.tag",
+  "pk": 3,
+  "fields": {
+    "name": "budget",
+    "slug": "budget"
+  }
+},
+{
+  "model": "catalog.tag",
+  "pk": 4,
+  "fields": {
+    "name": "beach",
+    "slug": "beach"
+  }
+},
+{
+  "model": "catalog.tag",
+  "pk": 5,
+  "fields": {
+    "name": "vice-city",
+    "slug": "vice-city"
+  }
+},
+{
+  "model": "catalog.tag",
+  "pk": 6,
+  "fields": {
+    "name": "cosmetic",
+    "slug": "cosmetic"
+  }
+},
+{
+  "model": "catalog.tag",
+  "pk": 7,
+  "fields": {
+    "name": "retro",
+    "slug": "retro"
+  }
+},
+{
+  "model": "catalog.tag",
+  "pk": 8,
+  "fields": {
+    "name": "premium",
+    "slug": "premium"
+  }
+},
+{
+  "model": "catalog.tag",
+  "pk": 9,
+  "fields": {
+    "name": "supercar",
+    "slug": "supercar"
+  }
+},
+{
+  "model": "catalog.tag",
+  "pk": 10,
+  "fields": {
+    "name": "performance",
+    "slug": "performance"
+  }
+},
+{
+  "model": "catalog.tag",
+  "pk": 11,
+  "fields": {
+    "name": "family",
+    "slug": "family"
+  }
+},
+{
+  "model": "catalog.tag",
+  "pk": 12,
+  "fields": {
+    "name": "muscle-car",
+    "slug": "muscle-car"
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 1,
+  "fields": {
+    "name": "Red Snapper Sandwich",
+    "description": "Red snapper sandwich from Shrimp and Save. A Leonida seafood lunch, fresh off the coast.",
+    "price": "16.00",
+    "category": 4,
+    "created_at": "2026-11-29T04:38:11.527Z",
+    "updated_at": "2026-11-29T04:52:18.560Z",
+    "tags": [
+      3,
+      2
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 2,
+  "fields": {
+    "name": "Crawfish Po-Boy",
+    "description": "Crawfish po-boy sandwich from Shrimp and Save. A Leonida bayou classic, eaten in one sitting.",
+    "price": "8.00",
+    "category": 4,
+    "created_at": "2026-11-29T04:38:31.345Z",
+    "updated_at": "2026-11-29T04:51:58.205Z",
+    "tags": [
+      3,
+      2
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 3,
+  "fields": {
+    "name": "Bread",
+    "description": "A loaf of bread from Key Lento Mini-Mart. A basic consumable grocery for the safehouse kitchen.",
+    "price": "5.00",
+    "category": 4,
+    "created_at": "2026-11-29T04:38:47.339Z",
+    "updated_at": "2026-11-29T04:51:48.484Z",
+    "tags": [
+      3
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 4,
+  "fields": {
+    "name": "Quads Chips",
+    "description": "A bag of Quads chips, sold at Key Lento Mini-Mart and Chuck's Tackle & Shot. A quick consumable snack for the road.",
+    "price": "3.00",
+    "category": 4,
+    "created_at": "2026-11-29T04:39:02.303Z",
+    "updated_at": "2026-11-29T04:52:10.657Z",
+    "tags": [
+      3
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 5,
+  "fields": {
+    "name": "Apple",
+    "description": "A single apple from Key Lento Mini-Mart. The cheapest consumable in the whole catalogue.",
+    "price": "1.00",
+    "category": 4,
+    "created_at": "2026-11-29T04:39:22.869Z",
+    "updated_at": "2026-11-29T04:51:36.859Z",
+    "tags": [
+      3
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 6,
+  "fields": {
+    "name": "Ugglies (Green Snakeskin)",
+    "description": "Ugglies slip-on shoes in green snakeskin from Flip Flop House. Leonida beach footwear at its loudest.",
+    "price": "70.00",
+    "category": 3,
+    "created_at": "2026-11-29T04:39:44.055Z",
+    "updated_at": "2026-11-29T04:39:44.055Z",
+    "tags": [
+      4,
+      2
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 7,
+  "fields": {
+    "name": "Vice City Graphic Top (White)",
+    "description": "White long sleeve top with a Vice City graphic, from Leroy's. A souvenir of the city itself.",
+    "price": "58.00",
+    "category": 3,
+    "created_at": "2026-11-29T04:40:11.331Z",
+    "updated_at": "2026-11-29T04:40:11.331Z",
+    "tags": [
+      5
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 8,
+  "fields": {
+    "name": "Leonida Mermaid Top (Storm Gray)",
+    "description": "Long sleeve top in storm gray with a Leonida mermaid print, from Leroy's. Beach-state merch for grey days.",
+    "price": "46.00",
+    "category": 3,
+    "created_at": "2026-11-29T04:40:50.154Z",
+    "updated_at": "2026-11-29T04:40:50.154Z",
+    "tags": [
+      4,
+      3,
+      2
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 9,
+  "fields": {
+    "name": "Square Shades (White & Purple)",
+    "description": "Square shades in white and purple from Flip Flop House. Vice City beach eyewear with a pastel frame.",
+    "price": "42.00",
+    "category": 3,
+    "created_at": "2026-11-29T04:41:12.197Z",
+    "updated_at": "2026-11-29T04:41:17.441Z",
+    "tags": [
+      4,
+      3,
+      6,
+      5
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 10,
+  "fields": {
+    "name": "Vice Beach Tank (White)",
+    "description": "White tank top from Leroy's made for Vice Beach. Light beach wear for the hottest part of Leonida.",
+    "price": "34.00",
+    "category": 3,
+    "created_at": "2026-11-29T04:41:35.202Z",
+    "updated_at": "2026-11-29T04:41:35.202Z",
+    "tags": [
+      4,
+      3,
+      5
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 11,
+  "fields": {
+    "name": "Ripstop Cargo Shorts (Forest Green)",
+    "description": "Ripstop cargo shorts in forest green from Chuck's Tackle & Shot. Hard-wearing shorts for fishing trips and beach days.",
+    "price": "23.00",
+    "category": 3,
+    "created_at": "2026-11-29T04:41:54.915Z",
+    "updated_at": "2026-11-29T04:41:54.915Z",
+    "tags": [
+      4,
+      3
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 12,
+  "fields": {
+    "name": "Army Cap (Earthy Green)",
+    "description": "Army-style cap in earthy green from Chuck's Tackle & Shot. The cheapest hat in the catalogue.",
+    "price": "17.00",
+    "category": 3,
+    "created_at": "2026-11-29T04:42:07.404Z",
+    "updated_at": "2026-11-29T04:42:07.404Z",
+    "tags": [
+      3
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 13,
+  "fields": {
+    "name": "Wavy Slick Back",
+    "description": "Wavy slick back hairstyle at Barnacle Beauties. A retro barbershop finish with a polished shine.",
+    "price": "66.00",
+    "category": 2,
+    "created_at": "2026-11-29T04:42:32.504Z",
+    "updated_at": "2026-11-29T04:42:32.504Z",
+    "tags": [
+      6,
+      7
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 14,
+  "fields": {
+    "name": "Long Slick Back",
+    "description": "Long slick back hairstyle at Barnacle Beauties. A retro look that suits a Vice City night out.",
+    "price": "63.00",
+    "category": 2,
+    "created_at": "2026-11-29T04:42:52.264Z",
+    "updated_at": "2026-11-29T04:42:52.264Z",
+    "tags": [
+      6,
+      7,
+      5
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 15,
+  "fields": {
+    "name": "Straight Quiff",
+    "description": "Straight quiff hairstyle at Barnacle Beauties. A neat cosmetic tidy-up with height on top.",
+    "price": "46.00",
+    "category": 2,
+    "created_at": "2026-11-29T04:43:05.867Z",
+    "updated_at": "2026-11-29T04:43:05.867Z",
+    "tags": [
+      6
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 16,
+  "fields": {
+    "name": "Crew Cut",
+    "description": "Crew cut at Barnacle Beauties. Short, clean and easy to keep.",
+    "price": "38.00",
+    "category": 2,
+    "created_at": "2026-11-29T04:43:21.121Z",
+    "updated_at": "2026-11-29T04:43:21.121Z",
+    "tags": [
+      3,
+      6
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 17,
+  "fields": {
+    "name": "Buzz Cut",
+    "description": "Buzz cut at Barnacle Beauties. The budget haircut -- short, simple, no styling needed.",
+    "price": "35.00",
+    "category": 2,
+    "created_at": "2026-11-29T04:43:40.904Z",
+    "updated_at": "2026-11-29T04:43:40.904Z",
+    "tags": [
+      3,
+      6
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 18,
+  "fields": {
+    "name": "Caesar Cut",
+    "description": "Caesar cut at Barnacle Beauties. A short retro style with a straight fringe.",
+    "price": "34.00",
+    "category": 2,
+    "created_at": "2026-11-29T04:43:55.378Z",
+    "updated_at": "2026-11-29T04:43:55.378Z",
+    "tags": [
+      3,
+      6,
+      7
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 19,
+  "fields": {
+    "name": "Heavy Stubble",
+    "description": "Heavy stubble facial hair style at Barnacle Beauties. A rugged cosmetic finish, no razor required.",
+    "price": "22.00",
+    "category": 2,
+    "created_at": "2026-11-29T04:44:12.960Z",
+    "updated_at": "2026-11-29T04:44:12.960Z",
+    "tags": [
+      3,
+      6
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 20,
+  "fields": {
+    "name": "Premium Ryde to Key Lento",
+    "description": "A premium Ryde ride-hail trip to Key Lento, booked in the Ryde phone app. The listed fare was for a 7.07 mile trip; price depends on distance.",
+    "price": "566.00",
+    "category": 5,
+    "created_at": "2026-11-29T04:44:33.358Z",
+    "updated_at": "2026-11-29T04:44:33.358Z",
+    "tags": [
+      2,
+      8
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 21,
+  "fields": {
+    "name": "Standard Ryde to Key Lento",
+    "description": "A standard Ryde ride-hail trip to Key Lento, booked in the Ryde phone app. The listed fare was for a 7.07 mile trip; price depends on distance.",
+    "price": "436.00",
+    "category": 5,
+    "created_at": "2026-11-29T04:44:49.416Z",
+    "updated_at": "2026-11-29T04:44:49.416Z",
+    "tags": [
+      2,
+      8
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 22,
+  "fields": {
+    "name": "Paradise Taxi Fare (Longer Trip)",
+    "description": "A longer Paradise Taxi trip across Leonida. Fare depends on where you go; this one crossed most of the map.",
+    "price": "166.00",
+    "category": 5,
+    "created_at": "2026-11-29T04:45:00.787Z",
+    "updated_at": "2026-11-29T04:45:00.787Z",
+    "tags": [
+      2
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 23,
+  "fields": {
+    "name": "Paradise Taxi Fare",
+    "description": "One Paradise Taxi trip across the city. Fare depends on where you go; this was a short hop.",
+    "price": "22.00",
+    "category": 5,
+    "created_at": "2026-11-29T04:45:12.633Z",
+    "updated_at": "2026-11-29T04:45:12.633Z",
+    "tags": [
+      3
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 24,
+  "fields": {
+    "name": "Truffade Thrax",
+    "description": "Truffade Thrax supercar, the fastest car in the catalogue at 157 mph. A two-seat premium performance machine for crossing Leonida in a hurry.",
+    "price": "100000.00",
+    "category": 1,
+    "created_at": "2026-11-29T04:45:41.555Z",
+    "updated_at": "2026-11-29T04:45:41.555Z",
+    "tags": [
+      10,
+      8,
+      9
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 25,
+  "fields": {
+    "name": "Granforma Zorrusso",
+    "description": "Granforma Zorrusso supercar with a 135 mph top speed. Premium Italian-style performance, two seats, no practicality.",
+    "price": "87400.00",
+    "category": 1,
+    "created_at": "2026-11-29T04:46:05.507Z",
+    "updated_at": "2026-11-29T04:46:05.507Z",
+    "tags": [
+      10,
+      8,
+      9
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 26,
+  "fields": {
+    "name": "Pegassi Vitello",
+    "description": "Pegassi Vitello supercar, a V12-style flagship in the Lamborghini mould. Pure performance, priced like it.",
+    "price": "43750.00",
+    "category": 1,
+    "created_at": "2026-11-29T04:46:24.660Z",
+    "updated_at": "2026-11-29T04:46:24.660Z",
+    "tags": [
+      10,
+      8,
+      9
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 27,
+  "fields": {
+    "name": "Pegassi Tempesta",
+    "description": "Pegassi Tempesta supercar, the step down from the Vitello. Still a premium performance car for Vice City boulevards.",
+    "price": "38750.00",
+    "category": 1,
+    "created_at": "2026-11-29T04:46:46.749Z",
+    "updated_at": "2026-11-29T04:46:46.749Z",
+    "tags": [
+      10,
+      8,
+      9,
+      5
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 28,
+  "fields": {
+    "name": "Gallivanter Baller ST-D",
+    "description": "Gallivanter Baller ST-D, a premium SUV with room for the whole crew. The family pick of the vehicle list.",
+    "price": "27600.00",
+    "category": 1,
+    "created_at": "2026-11-29T04:47:03.334Z",
+    "updated_at": "2026-11-29T04:47:03.334Z",
+    "tags": [
+      11,
+      8
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 29,
+  "fields": {
+    "name": "'59 Albany Devanity",
+    "description": "1959 Albany Devanity muscle car, a retro classic in the Cadillac Eldorado mould. Two seats, fins for days, pure Vice City nostalgia.",
+    "price": "21750.00",
+    "category": 1,
+    "created_at": "2026-11-29T04:47:25.441Z",
+    "updated_at": "2026-11-29T04:47:25.441Z",
+    "tags": [
+      12,
+      7,
+      5
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 30,
+  "fields": {
+    "name": "'79 Bravado Youga XL",
+    "description": "1979 Bravado Youga XL van, a retro box on wheels. Slow, spacious, and the family road-trip option.",
+    "price": "10650.00",
+    "category": 1,
+    "created_at": "2026-11-29T04:47:44.959Z",
+    "updated_at": "2026-11-29T04:47:44.959Z",
+    "tags": [
+      3,
+      11,
+      7
+    ]
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 31,
+  "fields": {
+    "name": "Obey Animus",
+    "description": "Obey Animus sedan, a modern four-door in the Audi mould. The budget vehicle in the catalogue -- sensible, quick enough, seats four.",
+    "price": "8650.00",
+    "category": 1,
+    "created_at": "2026-11-29T04:48:01.689Z",
+    "updated_at": "2026-11-29T04:48:01.689Z",
+    "tags": [
+      3,
+      11
+    ]
+  }
+}
+]

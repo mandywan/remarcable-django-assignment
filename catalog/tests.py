@@ -1,0 +1,237 @@
+from decimal import Decimal
+
+from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.db.models import ProtectedError
+from django.test import TestCase
+from django.urls import reverse
+
+from .models import Category, Product, Tag
+
+
+class ProductModelTests(TestCase):
+    def test_category_in_use_cannot_be_deleted(self):
+        category = Category.objects.create(name="Audio", slug="audio")
+        Product.objects.create(
+            name="Speaker",
+            description="A speaker",
+            price=10,
+            category=category
+        )
+
+        with self.assertRaises(ProtectedError):
+            category.delete()
+
+    def assertInvalidField(self, field, **values):
+        data = {
+            "name": "Speaker",
+            "description": "A speaker",
+            "price": Decimal("10.00"),
+            "category": Category.objects.create(name="Audio"),
+            **values,
+        }
+        with self.assertRaises(ValidationError) as caught:
+            Product(**data).full_clean()
+        self.assertEqual(list(caught.exception.message_dict), [field])
+
+    def test_description_is_required(self):
+        self.assertInvalidField("description", description="")
+
+    def test_price_is_required(self):
+        self.assertInvalidField("price", price=None)
+
+    def test_price_cannot_be_negative(self):
+        self.assertInvalidField("price", price=Decimal("-0.01"))
+
+
+class SampleDataTests(TestCase):
+    fixtures = ["sample_data"]
+
+    def test_fixture_meets_minimums_and_every_row_is_valid(self):
+        for model, minimum in ((Category, 5), (Tag, 10), (Product, 20)):
+            with self.subTest(model=model.__name__):
+                self.assertGreaterEqual(model.objects.count(), minimum)
+                for row in model.objects.all():
+                    row.full_clean()
+
+
+class ProductListTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.audio = Category.objects.create(name="Audio", slug="audio")
+        cls.kitchen = Category.objects.create(name="Kitchen", slug="kitchen")
+        cls.wireless = Tag.objects.create(name="wireless", slug="cordless")
+        cls.portable = Tag.objects.create(name="portable", slug="waterproof")
+
+        cls.speaker = cls.make_product(
+            "Speaker", "Compact Bluetooth speaker", cls.audio,
+            [cls.wireless, cls.portable],
+        )
+        cls.headphones = cls.make_product(
+            "Headphones", "Over-ear set with a cable", cls.audio, []
+        )
+        cls.blender = cls.make_product(
+            "Blender", "Compact blender for smoothies", cls.kitchen,
+            [cls.portable],
+        )
+
+    @staticmethod
+    def make_product(name, description, category, tags):
+        product = Product.objects.create(
+            name=name,
+            description=description,
+            price=Decimal("19.50"),
+            category=category,
+        )
+        product.tags.set(tags)
+        return product
+
+    def search(self, **params):
+        return self.client.get(reverse("product_list"), params)
+
+    def assertProducts(self, response, expected):
+        # A list comparison, so a product returned twice fails the test.
+        self.assertEqual(
+            list(response.context["products"]),
+            sorted(expected, key=lambda p: p.name),
+        )
+
+    def test_no_filters_lists_every_product(self):
+        self.assertProducts(
+            self.search(), [self.speaker, self.headphones, self.blender]
+        )
+
+    def test_search_matches_description_ignoring_case(self):
+        self.assertProducts(
+            self.search(q="COMPACT"), [self.speaker, self.blender]
+        )
+
+    def test_search_does_not_match_name_only(self):
+        # "Headphones" is in that product's name but not in its description.
+        self.assertProducts(self.search(q="Headphones"), [])
+
+    def test_filter_by_category(self):
+        self.assertProducts(
+            self.search(category=self.audio.pk),
+            [self.speaker, self.headphones],
+        )
+
+    def test_filter_by_one_tag(self):
+        self.assertProducts(
+            self.search(tags=[self.portable.pk]),
+            [self.speaker, self.blender],
+        )
+
+    def test_several_tags_match_any_without_duplicates(self):
+        self.assertProducts(
+            self.search(tags=[self.wireless.pk, self.portable.pk]),
+            [self.speaker, self.blender],
+        )
+
+    def test_several_tags_match_all(self):
+        self.assertProducts(
+            self.search(
+                tags=[self.wireless.pk, self.portable.pk], tag_match="all"
+            ),
+            [self.speaker],
+        )
+
+    def test_tag_match_defaults_to_any_selected(self):
+        response = self.search()
+
+        self.assertContains(response, 'value="any" id="id_tag_match_0" checked')
+
+    def test_search_category_and_tags_combine(self):
+        # Together with the blender (wrong category), each product here fails
+        # exactly one filter, so ignoring any filter adds a result.
+        self.make_product("Radio", "Pocket radio", self.audio, [self.portable])
+        self.make_product("Amplifier", "Compact amplifier", self.audio, [])
+
+        response = self.search(
+            q="compact", category=self.audio.pk, tags=[self.portable.pk]
+        )
+
+        self.assertProducts(response, [self.speaker])
+
+    def test_no_match_shows_message(self):
+        response = self.search(q="nothing like this")
+
+        self.assertProducts(response, [])
+        self.assertContains(response, "No products match")
+
+    def test_invalid_filter_shows_error_instead_of_unfiltered_results(self):
+        for params in ({"category": "999"}, {"category": "abc"}, {"tags": "abc"}):
+            with self.subTest(params=params):
+                response = self.search(**params)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertProducts(response, [])
+                self.assertTrue(response.context["form"].errors)
+
+    def test_form_keeps_submitted_values(self):
+        response = self.search(q="compact", tags=[self.portable.pk])
+
+        self.assertContains(response, 'value="compact"')
+        self.assertContains(
+            response,
+            f'<input type="checkbox" name="tags" value="{self.portable.pk}" '
+            'id="id_tags_0" checked>',
+            html=True,
+        )
+
+    def test_results_show_price_with_two_decimals(self):
+        self.assertContains(self.search(q="blender"), "<td>$19.50</td>", html=True)
+
+    def test_query_count_does_not_grow_with_products(self):
+        # categories choices, tag choices, products (+category join), tags prefetch
+        with self.assertNumQueries(4):
+            self.search()
+
+
+class AdminTests(TestCase):
+    def setUp(self):
+        self.client.force_login(
+            User.objects.create_superuser("admin-test", password=None)
+        )
+
+    def test_product_can_be_added_through_admin(self):
+        category = Category.objects.create(name="Audio")
+        tag = Tag.objects.create(name="portable")
+
+        response = self.client.post(
+            reverse("admin:catalog_product_add"),
+            {
+                "name": "Radio",
+                "description": "A small radio",
+                "price": "24.99",
+                "category": category.pk,
+                "tags": [tag.pk],
+            },
+        )
+
+        self.assertRedirects(response,
+                             reverse("admin:catalog_product_changelist"))
+        product = Product.objects.get(name="Radio")
+        self.assertEqual(product.price, Decimal("24.99"))
+        self.assertEqual(list(product.tags.all()), [tag])
+
+    def test_admin_product_list_shows_price(self):
+        category = Category.objects.create(name="Audio", slug="audio")
+        Product.objects.create(
+            name="Radio",
+            description="A small radio",
+            price=24,
+            category=category
+        )
+
+        response = self.client.get(reverse("admin:catalog_product_changelist"))
+
+        self.assertContains(response, "column-price")
+        self.assertContains(response, "column-updated_at")
+
+    def test_admin_pages_load(self):
+        for model in ("category", "tag", "product"):
+            for page in ("changelist", "add"):
+                with self.subTest(model=model, page=page):
+                    url = reverse(f"admin:catalog_{model}_{page}")
+                    self.assertEqual(self.client.get(url).status_code, 200)
