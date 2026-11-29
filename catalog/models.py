@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Exists, OuterRef
 from django.db.models.functions import Lower
 from django.core.validators import MinValueValidator
 
@@ -41,6 +42,21 @@ class Tag(models.Model):
         return self.name
 
 
+class ProductQuerySet(models.QuerySet):
+    def with_tags(self, tags, match="any"):
+        product_tags = Product.tags.through.objects
+        if match == "all":
+            products = self
+            for tag in tags:
+                products = products.filter(
+                    Exists(product_tags.filter(product=OuterRef("pk"), tag=tag))
+                )
+            return products
+        return self.filter(
+            Exists(product_tags.filter(product=OuterRef("pk"), tag__in=tags))
+        )
+
+
 class Product(models.Model):
     name = models.CharField(max_length=200)
     description = models.TextField()
@@ -59,6 +75,8 @@ class Product(models.Model):
     tags = models.ManyToManyField(Tag, related_name="products", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = ProductQuerySet.as_manager()
 
     class Meta:
         ordering = ["name"]

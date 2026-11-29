@@ -11,6 +11,33 @@ from django.urls import reverse
 from .models import Category, Product, Tag
 
 
+class ProductQuerySetTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        category = Category.objects.create(name="Audio", slug="audio")
+        cls.a = Tag.objects.create(name="a", slug="a")
+        cls.b = Tag.objects.create(name="b", slug="b")
+        cls.both = cls.make(category, "both", [cls.a, cls.b])
+        cls.only_a = cls.make(category, "only_a", [cls.a])
+        cls.none = cls.make(category, "none", [])
+
+    @staticmethod
+    def make(category, name, tags):
+        product = Product.objects.create(
+            name=name, description=name, price=1, category=category
+        )
+        product.tags.set(tags)
+        return product
+
+    def test_any_returns_each_product_once(self):
+        found = Product.objects.with_tags([self.a, self.b])
+        self.assertCountEqual(found, [self.both, self.only_a])
+
+    def test_all_requires_every_tag(self):
+        found = Product.objects.with_tags([self.a, self.b], "all")
+        self.assertEqual(list(found), [self.both])
+
+
 class ProductModelTests(TestCase):
     def test_category_in_use_cannot_be_deleted(self):
         category = Category.objects.create(name="Audio", slug="audio")
@@ -225,6 +252,34 @@ class ProductListTests(TestCase):
         self.assertContains(second, "q=e&amp;page=1")
         # out-of-range pages clamp to the last page instead of erroring
         self.assertEqual([p.name for p in beyond.context["products"]], ["Speaker"])
+
+    def test_invalid_page_numbers_do_not_error(self):
+        # non-integers give the first page; out-of-range values the last
+        expected = {"abc": 1, "": 1, "0": 2, "-1": 2}
+        with patch("catalog.views.PAGE_SIZE", 2):
+            for page, number in expected.items():
+                with self.subTest(page=page):
+                    response = self.search(q="e", page=page)
+
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.context["products"].number, number)
+
+    def test_no_pager_when_results_fit_on_one_page(self):
+        response = self.search()
+
+        self.assertNotContains(response, 'aria-label="Pagination"')
+
+    def test_pager_links_keep_repeated_params_without_duplicating_page(self):
+        with patch("catalog.views.PAGE_SIZE", 1):
+            response = self.search(
+                tags=[self.wireless.pk, self.portable.pk], page=1
+            )
+
+        self.assertContains(
+            response,
+            f"tags={self.wireless.pk}&amp;tags={self.portable.pk}&amp;page=2",
+        )
+        self.assertNotContains(response, "page=1&amp;page=2")
 
     def test_equal_names_keep_a_stable_order_across_pages(self):
         for _ in range(3):

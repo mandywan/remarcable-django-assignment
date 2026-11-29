@@ -1,11 +1,9 @@
 from django.core.paginator import Paginator
-from django.db.models import Exists, OuterRef
 from django.shortcuts import render
 
 from .forms import ProductFilterForm
 from .models import Product
 
-ProductTag = Product.tags.through
 PAGE_SIZE = 25
 
 
@@ -28,25 +26,7 @@ def product_list(request):
         if category:
             products = products.filter(category=category)
         if tags:
-            if form.cleaned_data["tag_match"] == "all":
-                for tag in tags:
-                    products = products.filter(
-                        Exists(
-                            ProductTag.objects.filter(
-                                product=OuterRef("pk"),
-                                tag=tag
-                            )
-                        )
-                    )
-            else:
-                products = products.filter(
-                    Exists(
-                        ProductTag.objects.filter(
-                            product=OuterRef("pk"),
-                            tag__in=tags
-                        )
-                    )
-                )
+            products = products.with_tags(tags, form.cleaned_data["tag_match"])
     else:
         products = Product.objects.none()
 
